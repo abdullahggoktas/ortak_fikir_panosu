@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abdullah &amp; İdil — Ortak Fikir Panosu</title>
+
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              900: '#0f172a',
+              800: '#1e293b',
+              700: '#334155',
+            },
+            brand: {
+              500: '#3b82f6',
+              600: '#2563eb',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Temiz kaydırma çubuğu ve yumuşak geçişler */
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Kart içi düzenlenebilir alanlar */
+    .inline-edit-field {
+      transition: background-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .inline-edit-field:hover {
+      background-color: #f8fafc;
+    }
+    .inline-edit-field:focus {
+      background-color: #ffffff;
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+      outline: none;
+    }
+
+    /* Yumuşak giriş animasyonu */
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    .animate-card-in {
+      animation: fadeSlideUp 0.22s ease-out;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#f8fafc] text-[#0f172a] overflow-x-hidden">
+
+  <!-- ÜST BAR (STICKY HEADER) -->
+  <header class="sticky top-0 z-30 bg-[#0f172a] text-white border-b border-slate-800 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        
+        <!-- Marka ve Başlık -->
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-3 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-sm shrink-0">
+              <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+              </svg>
+            </div>
+            <div class="min-w-0">
+              <h1 class="text-base sm:text-lg font-semibold tracking-tight text-white truncate">
+                Abdullah &amp; İdil
+              </h1>
+              <p class="text-xs text-slate-400 truncate">Yeni Girişim Fikir Panosu</p>
+            </div>
+          </div>
+
+          <!-- Mobil Dışa Aktar Butonu -->
+          <button
+            id="exportBtnMobile"
+            type="button"
+            class="md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition-colors"
+            title="Tüm notları dışa aktar"
+          >
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Yedekle</span>
+          </button>
+        </div>
+
+        <!-- Sağ Kontroller: Kim Yazıyor? + Senkronizasyon Durumu + Dışa Aktar -->
+        <div class="flex flex-wrap items-center justify-between md:justify-end gap-2.5 sm:gap-3">
+          
+          <!-- Kullanıcı Seçici ("Kim yazıyor?") -->
+          <div class="flex items-center gap-2 bg-[#1e293b] p-1 rounded-xl border border-slate-700/80" role="group" aria-label="Kim yazıyor?">
+            <span class="hidden sm:inline text-[11px] font-medium text-slate-400 pl-2 pr-1">Kim yazıyor?</span>
+            <button
+              id="switchAbdullah"
+              type="button"
+              data-author="Abdullah"
+              class="author-switch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
+            >
+              <span class="w-2 h-2 rounded-full bg-blue-400"></span>
+              <span>Abdullah</span>
+            </button>
+            <button
+              id="switchIdil"
+              type="button"
+              data-author="İdil"
+              class="author-switch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all"
+            >
+              <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+              <span>İdil</span>
+            </button>
+          </div>
+
+          <!-- Canlı Kayıt Durumu Göstergesi -->
+          <div
+            id="syncStatusBadge"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800/90 text-slate-300 border border-slate-700/80 transition-all"
+            aria-live="polite"
+          >
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-blue-400 animate-pulse"></span>
+            <span id="syncText">Bağlanıyor...</span>
+          </div>
+
+          <!-- Masaüstü Dışa Aktar Butonu -->
+          <button
+            id="exportBtnDesktop"
+            type="button"
+            class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#1e293b] hover:bg-slate-700 text-slate-100 text-xs font-medium border border-slate-700 transition-colors"
+            title="Fikirleri ve karalama defterini indir"
+          >
+            <svg class="w-4 h-4 text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Dışa Aktar</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- SEKME ÇUBUĞU VE ÖZET İSTATİSTİKLER -->
+  <nav class="bg-white border-b border-[#e2e8f0]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-1 sm:gap-2">
+        <button
+          id="tabBoard"
+          type="button"
+          class="tab-btn relative py-3.5 px-3 sm:px-4 text-sm font-semibold text-[#3b82f6] border-b-2 border-[#3b82f6] transition-colors flex items-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+          </svg>
+          <span>Fikir Panosu</span>
+          <span id="totalIdeasCount" class="px-2 py-0.5 text-[11px] font-semibold rounded-full bg-blue-50 text-blue-600">0</span>
+        </button>
+
+        <button
+          id="tabScratchpad"
+          type="button"
+          class="tab-btn relative py-3.5 px-3 sm:px-4 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition-colors flex items-center gap-2"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+          </svg>
+          <span>Ortak Karalama Defteri</span>
+        </button>
+      </div>
+
+      <!-- Küçük Özet Sayaçlar -->
+      <div class="hidden sm:flex items-center gap-4 text-xs text-slate-500 py-2">
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <strong id="starredIdeasCount" class="text-slate-700 font-semibold">0</strong> Yıldızlı
+        </span>
+        <span class="flex items-center gap-1.5">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <strong id="approvedIdeasCount" class="text-slate-700 font-semibold">0</strong> Onaylandı
+        </span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ANA İÇERİK ALANI -->
+  <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-7">
+
+    <!-- ==================== SEKME 1: FİKİR PANOSU ==================== -->
+    <section id="boardView" class="space-y-6">
+
+      <!-- HIZLI FİKİR YAKALAMA KUTUSU -->
+      <div class="bg-white rounded-2xl border border-[#e2e8f0] shadow-sm p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-400">Hızlı Fikir Ekle</span>
+            <span id="quickCaptureAuthorPill" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium bg-blue-50 text-blue-700 border border-blue-200/70">
+              Abdullah olarak
+            </span>
+          </div>
+          <span class="text-[11px] text-slate-400 hidden sm:inline">
+            Başlıkta <kbd class="px-1.5 py-0.5 bg-slate-100 border border-slate-200 rounded text-slate-600 font-sans">Enter</kbd> ile anında kaydedilir
+          </span>
+        </div>
+
+        <form id="quickIdeaForm" class="space-y-3" autocomplete="off">
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <!-- Başlık Girişi -->
+            <div class="relative flex-1">
+              <input
+                id="quickTitleInput"
+                type="text"
+                placeholder="Aklına gelen iş fikrini, soruyu veya adımı yaz..."
+                class="w-full px-4 py-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] text-sm sm:text-base text-[#0f172a] placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30 focus:border-[#3b82f6] transition-all"
+              />
+            </div>
+
+            <!-- Kategori Seçimi -->
+            <select
+              id="quickCategorySelect"
+              aria-label="Kategori seç"
+              class="sm:w-44 px-3.5 py-3 rounded-xl bg-[#f8fafc] border border-[#e2e8f0] text-sm font-medium text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/30 focus:border-[#3b82f6] transition-all cursor-pointer"
+            >
+              <option value="İş Fikri">İş Fikri</option>
+              <option value="Gelir Modeli">Gelir Modeli</option>
+              <option value="Hedef Kitle">Hedef Kitle</option>
+              <option value="Pazarlama">Pazarlama</option>
+              <option value="Maliyet & Bütçe">Maliyet &amp; Bütçe</option>
+              <option value="Yapılacaklar">Yapılacaklar</option>
+              <option value="Genel">Genel</option>
+            </select>
+
+            <!-- Ekle Butonu -->
+            <button
+              type="submit"
+              class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-[#3b82f6] hover:bg-[#2563eb] active:scale-[0.99] text-white text-sm font-semibold shadow-sm transition-all shrink-0"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>Ekle</span>
+            </button>
+          </div>
+
+          <!-- İsteğe Bağlı Detay Açıklaması -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+            <textarea
+              id="quickDetailsInput"
+              rows="1"
+              placeholder="İsteğe bağlı detay veya kısa açıklama ekle... (Ctrl+Enter ile kaydet)"
+              class="w-full px-4 py-2.5 rounded-xl bg-slate-50/70 border border-slate-200/80 text-xs sm:text-sm text-slate-700 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/25 focus:border-[#3b82f6] resize-none transition-all"
+            ></textarea>
+          </div>
+        </form>
+      </div>
+
+      <!-- FİLTRELEME VE ARAMA ÇUBUĞU -->
+      <div class="space-y-3">
+        <div class="flex flex-col lg:flex-row gap-3 lg:items-center lg:justify-between">
+          
+          <!-- Arama Çubuğu -->
+          <div class="relative flex-1 max-w-xl">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Fikirlerde, detaylarda veya yorumlarda ara..."
+              class="w-full pl-10 pr-9 py-2.5 rounded-xl bg-white border border-[#e2e8f0] text-sm text-[#0f172a] placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/25 focus:border-[#3b82f6] transition-all"
+            />
+            <button
+              id="clearSearchBtn"
+              type="button"
+              class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600 rounded-lg"
+              aria-label="Aramayı temizle"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Yazar ve Öne Çıkan Filtreleri -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Yazar Filtresi -->
+            <div class="inline-flex items-center bg-white border border-[#e2e8f0] rounded-xl p-1" role="group" aria-label="Yazara göre filtrele">
+              <button type="button" data-filter-author="Tümü" class="author-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f172a] text-white transition-all">Tümü</button>
+              <button type="button" data-filter-author="Abdullah" class="author-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">Abdullah</button>
+              <button type="button" data-filter-author="İdil" class="author-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all">İdil</button>
+            </div>
+
+            <!-- Yıldızlılar Filtresi -->
+            <button
+              id="filterStarredBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#e2e8f0] text-xs font-medium text-slate-600 hover:border-amber-300 hover:text-amber-700 transition-all"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+              </svg>
+              <span>Yıldızlılar</span>
+            </button>
+
+            <!-- Onaylananlar Filtresi -->
+            <button
+              id="filterApprovedBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#e2e8f0] text-xs font-medium text-slate-600 hover:border-emerald-300 hover:text-emerald-700 transition-all"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+              <span>Onaylananlar</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Kategori Etiketleri (Yatay Kaydırılabilir) -->
+        <div class="flex items-center justify-between gap-3">
+          <div id="categoryFilterBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 max-w-full">
+            <!-- JS ile doldurulacak -->
+          </div>
+          <span id="visibleCountLabel" class="hidden md:inline text-xs text-slate-400 shrink-0"></span>
+        </div>
+      </div>
+
+      <!-- YÜKLENİYOR DURUMU -->
+      <div id="loadingState" class="py-16 flex flex-col items-center justify-center text-slate-400 gap-3">
+        <div class="w-7 h-7 border-2 border-slate-200 border-t-[#3b82f6] rounded-full animate-spin"></div>
+        <p class="text-sm font-medium">Fikir panosu senkronize ediliyor...</p>
+      </div>
+
+      <!-- BOŞ DURUM -->
+      <div id="emptyState" class="hidden py-14 px-4 bg-white rounded-2xl border border-dashed border-slate-300 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+          </svg>
+        </div>
+        <h3 id="emptyStateTitle" class="text-base font-semibold text-slate-800 mb-1">Henüz fikir bulunmuyor</h3>
+        <p id="emptyStateDesc" class="text-sm text-slate-500 max-w-md mx-auto mb-4">
+          Yukarıdaki hızlı ekleme kutusundan ilk fikrinizi yazıp Enter'a basarak ortak çalışmaya başlayabilirsiniz.
+        </p>
+        <button
+          id="resetFiltersBtn"
+          type="button"
+          class="hidden inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors"
+        >
+          Filtreleri Temizle
+        </button>
+      </div>
+
+      <!-- FİKİR KARTLARI IZGARASI -->
+      <div id="ideasGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5 items-start">
+        <!-- Kartlar JS ile akıllıca güncellenir -->
+      </div>
+    </section>
+
+    <!-- ==================== SEKME 2: ORTAK KARALAMA DEFTERİ ==================== -->
+    <section id="scratchpadView" class="hidden max-w-4xl mx-auto">
+      <div class="bg-white rounded-2xl border border-[#e2e8f0] shadow-sm overflow-hidden flex flex-col">
+        
+        <!-- Defter Üst Bilgisi -->
+        <div class="px-5 py-4 bg-[#f8fafc] border-b border-[#e2e8f0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-base font-semibold text-[#0f172a] flex items-center gap-2">
+              <span>Ortak Karalama Defteri</span>
+              <span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-blue-50 text-blue-600 border border-blue-100">Anlık Ortak Not</span>
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Kartlara sığmayan dağınık beyin fırtınası notları. Yazmayı bıraktıktan 500 ms sonra otomatik kaydedilir.
+            </p>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              id="insertTimestampBtn"
+              type="button"
+              class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-[#e2e8f0] text-xs font-medium text-slate-700 transition-colors"
+            >
+              <svg class="w-3.5 h-3.5 text-[#3b82f6]" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <span>Tarih Damgası Ekle</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Metin Alanı -->
+        <div class="relative flex-1">
+          <textarea
+            id="scratchpadTextarea"
+            rows="16"
+            placeholder="Buraya özgürce beyin fırtınası yapabilirsiniz...&#10;&#10;Örneğin:&#10;- İlk 30 gün hedefleri&#10;- Rakip analizi linkleri&#10;- Marka ismi denemeleri"
+            class="w-full min-h-[420px] sm:min-h-[500px] p-5 sm:p-6 text-sm sm:text-[15px] leading-relaxed text-[#0f172a] placeholder-slate-400 bg-white focus:outline-none resize-y"
+          ></textarea>
+        </div>
+
+        <!-- Defter Alt Bilgi Çubuğu -->
+        <div class="px-5 py-3 bg-[#f8fafc] border-t border-[#e2e8f0] flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+          <div id="scratchpadMeta" class="flex items-center gap-2">
+            <span>Henüz düzenleme yapılmadı</span>
+          </div>
+          <div class="flex items-center gap-4">
+            <span id="scratchpadStats">0 kelime • 0 karakter</span>
+            <span id="scratchpadLocalStatus" class="text-emerald-600 font-medium hidden">Kaydedildi ✓</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ALT BİLGİ (FOOTER) -->
+  <footer class="mt-auto border-t border-slate-200/80 bg-white/70">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <p>Abdullah &amp; İdil • Gerçek zamanlı ortak girişim fikir panosu</p>
+      <div class="flex items-center gap-2 max-w-full">
+        <span class="shrink-0">Oturum Kimliği:</span>
+        <code id="sessionUserIdDisplay" class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 font-mono text-[11px] break-all">bağlanıyor...</code>
+      </div>
+    </div>
+  </footer>
+
+  <!-- SİLME ONAY MODALI (alert/confirm yerine özel modal) -->
+  <div id="deleteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 animate-card-in">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+        </div>
+        <div>
+          <h3 class="text-base font-semibold text-[#0f172a]">Fikri silmek istiyor musun?</h3>
+          <p id="deleteModalDesc" class="text-xs sm:text-sm text-slate-500 mt-1">
+            Bu fikir kartı ve altındaki yorumlar her iki ortağın ekranından kalıcı olarak kaldırılacak.
+          </p>
+        </div>
+      </div>
+      <div class="flex items-center justify-end gap-2 mt-5">
+        <button id="cancelDeleteBtn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition-colors">
+          Vazgeç
+        </button>
+        <button id="confirmDeleteBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold transition-colors">
+          Evet, Sil
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIŞA AKTARMA (YEDEKLEME) MODALI -->
+  <div id="exportModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[2px]">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200 animate-card-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-semibold text-[#0f172a]">Notları Dışa Aktar</h3>
+        <button id="closeExportModalBtn" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <p id="exportSummaryText" class="text-xs sm:text-sm text-slate-500 mb-5">
+        Tüm fikir kartlarınız, yorumlarınız ve ortak karalama defteriniz düzenli bir dosya olarak hazırlanır.
+      </p>
+
+      <div class="space-y-2.5">
+        <button id="downloadMdBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-[#e2e8f0] hover:border-[#3b82f6] hover:bg-blue-50/40 transition-all text-left group">
+          <div>
+            <div class="text-sm font-semibold text-[#0f172a] group-hover:text-[#2563eb]">Markdown olarak indir (.md)</div>
+            <div class="text-xs text-slate-500">Notion, Obsidian veya GitHub için düzenli başlıklarla</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-blue-50 text-blue-600 text-xs font-semibold">.MD</span>
+        </button>
+
+        <button id="downloadTxtBtn" type="button" class="w-full flex items-center justify-between p-3.5 rounded-xl border border-[#e2e8f0] hover:border-[#3b82f6] hover:bg-blue-50/40 transition-all text-left group">
+          <div>
+            <div class="text-sm font-semibold text-[#0f172a] group-hover:text-[#2563eb]">Düz metin olarak indir (.txt)</div>
+            <div class="text-xs text-slate-500">Her cihazda ve not uygulamasında kolayca açılır</div>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-600 text-xs font-semibold">.TXT</span>
+        </button>
+
+        <button id="copyExportBtn" type="button" class="w-full flex items-center justify-center gap-2 p-3 rounded-xl bg-[#0f172a] hover:bg-[#1e293b] text-white text-xs font-semibold transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+          </svg>
+          <span>Tümünü Panoya Kopyala</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BİLDİRİM TOAST ALANI -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-[90vw]"></div>
+
+  <!-- UYGULAMA MANTIĞI VE FIREBASE ENTEGRASYONU -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot,
+      collection
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // ==================== SABİTLER VE YAPILANDIRMA ====================
+    const CATEGORIES = [
+      "İş Fikri",
+      "Gelir Modeli",
+      "Hedef Kitle",
+      "Pazarlama",
+      "Maliyet & Bütçe",
+      "Yapılacaklar",
+      "Genel"
+    ];
+
+    const STATUSES = ["Yeni", "Değerlendiriliyor", "Onaylandı"];
+
+    const CATEGORY_STYLES = {
+      "İş Fikri": "bg-indigo-50 text-indigo-700 border-indigo-200/80",
+      "Gelir Modeli": "bg-emerald-50 text-emerald-700 border-emerald-200/80",
+      "Hedef Kitle": "bg-sky-50 text-sky-700 border-sky-200/80",
+      "Pazarlama": "bg-violet-50 text-violet-700 border-violet-200/80",
+      "Maliyet & Bütçe": "bg-amber-50 text-amber-700 border-amber-200/80",
+      "Yapılacaklar": "bg-cyan-50 text-cyan-700 border-cyan-200/80",
+      "Genel": "bg-slate-100 text-slate-600 border-slate-200"
+    };
+
+    const STATUS_STYLES = {
+      "Yeni": "bg-slate-100 text-slate-700 border-slate-200",
+      "Değerlendiriliyor": "bg-amber-50 text-amber-700 border-amber-200",
+      "Onaylandı": "bg-emerald-50 text-emerald-700 border-emerald-200"
+    };
+
+    const AUTHOR_STYLES = {
+      "Abdullah": {
+        badge: "bg-blue-50 text-blue-700 border-blue-200/80",
+        dot: "bg-blue-500",
+        initialBg: "bg-blue-600 text-white"
+      },
+      "İdil": {
+        badge: "bg-rose-50 text-rose-700 border-rose-200/80",
+        dot: "bg-rose-500",
+        initialBg: "bg-rose-500 text-white"
+      }
+    };
+
+    // ==================== UYGULAMA DURUMU (STATE) ====================
+    const appId = typeof __app_id !== "undefined" ? __app_id : "abdullah-idil-startup";
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let isFirebaseReady = false;
+
+    const state = {
+      activeAuthor: "Abdullah",
+      activeTab: "board", // "board" | "scratchpad"
+      ideas: [],
+      scratchpad: {
+        content: "",
+        updatedBy: "",
+        updatedAt: 0
+      },
+      filters: {
+        search: "",
+        category: "Tümü",
+        author: "Tümü",
+        onlyStarred: false,
+        onlyApproved: false
+      },
+      pendingDeleteId: null,
+      isOnline: navigator.onLine,
+      syncError: false,
+      activeSaveOps: 0,
+      hasLoadedInitialData: false
+    };
+
+    // Debounce zamanlayıcıları (Kart içi düzenlemeler ve Karalama Defteri için 500 ms)
+    const debounceTimers = new Map();
+    const dirtyFields = new Set(); // "ideaId:field" veya "scratchpad"
+
+    // ==================== DOM REFERANSLARI ====================
+    const dom = {
+      switchAbdullah: document.getElementById("switchAbdullah"),
+      switchIdil: document.getElementById("switchIdil"),
+      quickCaptureAuthorPill: document.getElementById("quickCaptureAuthorPill"),
+      syncStatusBadge: document.getElementById("syncStatusBadge"),
+      syncDot: document.getElementById("syncDot"),
+      syncText: document.getElementById("syncText"),
+      tabBoard: document.getElementById("tabBoard"),
+      tabScratchpad: document.getElementById("tabScratchpad"),
+      boardView: document.getElementById("boardView"),
+      scratchpadView: document.getElementById("scratchpadView"),
+      totalIdeasCount: document.getElementById("totalIdeasCount"),
+      starredIdeasCount: document.getElementById("starredIdeasCount"),
+      approvedIdeasCount: document.getElementById("approvedIdeasCount"),
+      quickIdeaForm: document.getElementById("quickIdeaForm"),
+      quickTitleInput: document.getElementById("quickTitleInput"),
+      quickCategorySelect: document.getElementById("quickCategorySelect"),
+      quickDetailsInput: document.getElementById("quickDetailsInput"),
+      searchInput: document.getElementById("searchInput"),
+      clearSearchBtn: document.getElementById("clearSearchBtn"),
+      filterStarredBtn: document.getElementById("filterStarredBtn"),
+      filterApprovedBtn: document.getElementById("filterApprovedBtn"),
+      categoryFilterBar: document.getElementById("categoryFilterBar"),
+      visibleCountLabel: document.getElementById("visibleCountLabel"),
+      loadingState: document.getElementById("loadingState"),
+      emptyState: document.getElementById("emptyState"),
+      emptyStateTitle: document.getElementById("emptyStateTitle"),
+      emptyStateDesc: document.getElementById("emptyStateDesc"),
+      resetFiltersBtn: document.getElementById("resetFiltersBtn"),
+      ideasGrid: document.getElementById("ideasGrid"),
+      scratchpadTextarea: document.getElementById("scratchpadTextarea"),
+      scratchpadMeta: document.getElementById("scratchpadMeta"),
+      scratchpadStats: document.getElementById("scratchpadStats"),
+      scratchpadLocalStatus: document.getElementById("scratchpadLocalStatus"),
+      insertTimestampBtn: document.getElementById("insertTimestampBtn"),
+      sessionUserIdDisplay: document.getElementById("sessionUserIdDisplay"),
+      deleteModal: document.getElementById("deleteModal"),
+      deleteModalDesc: document.getElementById("deleteModalDesc"),
+      cancelDeleteBtn: document.getElementById("cancelDeleteBtn"),
+      confirmDeleteBtn: document.getElementById("confirmDeleteBtn"),
+      exportBtnMobile: document.getElementById("exportBtnMobile"),
+      exportBtnDesktop: document.getElementById("exportBtnDesktop"),
+      exportModal: document.getElementById("exportModal"),
+      closeExportModalBtn: document.getElementById("closeExportModalBtn"),
+      exportSummaryText: document.getElementById("exportSummaryText"),
+      downloadMdBtn: document.getElementById("downloadMdBtn"),
+      downloadTxtBtn: document.getElementById("downloadTxtBtn"),
+      copyExportBtn: document.getElementById("copyExportBtn"),
+      toastContainer: document.getElementById("toastContainer")
+    };
+
+    // ==================== YARDIMCI FONKSİYONLAR ====================
+
+    /** Güvenli HTML kaçış fonksiyonu */
+    function escapeHtml(str) {
+      if (str === null || str === undefined) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    /** Türkçe tarih/saat biçimlendirme */
+    function formatDateTime(ts) {
+      if (!ts) return "Az önce";
+      try {
+        const date = new Date(ts);
+        return new Intl.DateTimeFormat("tr-TR", {
+          day: "numeric",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        }).format(date);
+      } catch {
+        return "";
+      }
+    }
+
+    /** Metin alanlarını içeriğe göre otomatik boyutlandırır */
+    function autoResizeTextarea(el) {
+      if (!el) return;
+      el.style.height = "auto";
+      el.style.height = Math.max(el.scrollHeight, 36) + "px";
+    }
+
+    /** Şık bildirim (Toast) gösterici */
+    function showToast(message, type = "info") {
+      const toast = document.createElement("div");
+      const colors = {
+        info: "bg-[#0f172a] text-white border-slate-700",
+        success: "bg-emerald-600 text-white border-emerald-500",
+        error: "bg-rose-600 text-white border-rose-500"
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-medium shadow-lg animate-card-in ${colors[type] || colors.info}`;
+      toast.textContent = message;
+      dom.toastContainer.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = "0";
+        toast.style.transition = "opacity 0.25s ease";
+        setTimeout(() => toast.remove(), 260);
+      }, 2600);
+    }
+
+    /** Üst bardaki canlı senkronizasyon göstergesini günceller */
+    function updateSyncBadge() {
+      if (!state.isOnline || state.syncError) {
+        dom.syncStatusBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30 transition-all";
+        dom.syncDot.className = "w-2 h-2 rounded-full bg-amber-400";
+        dom.syncText.textContent = "Çevrimdışı / Bağlantı bekleniyor";
+        return;
+      }
+
+      if (state.activeSaveOps > 0 || debounceTimers.size > 0) {
+        dom.syncStatusBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-blue-500/15 text-blue-300 border border-blue-500/30 transition-all";
+        dom.syncDot.className = "w-2 h-2 rounded-full bg-blue-400 animate-pulse";
+        dom.syncText.textContent = "Kaydediliyor...";
+        return;
+      }
+
+      if (!state.hasLoadedInitialData) {
+        dom.syncStatusBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-800/90 text-slate-300 border border-slate-700/80 transition-all";
+        dom.syncDot.className = "w-2 h-2 rounded-full bg-blue-400 animate-pulse";
+        dom.syncText.textContent = "Bağlanıyor...";
+        return;
+      }
+
+      dom.syncStatusBadge.className = "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 transition-all";
+      dom.syncDot.className = "w-2 h-2 rounded-full bg-emerald-400";
+      dom.syncText.textContent = "Senkronize edildi ✓";
+    }
+
+    /** Asenkron kayıt işlemlerini durum göstergesine bağlar */
+    async function runTrackedSave(asyncFn) {
+      state.activeSaveOps++;
+      updateSyncBadge();
+      try {
+        await asyncFn();
+        state.syncError = false;
+      } catch (err) {
+        console.error("Kayıt hatası:", err);
+        state.syncError = true;
+        showToast("Kaydedilirken bağlantı sorunu oluştu.", "error");
+      } finally {
+        state.activeSaveOps = Math.max(0, state.activeSaveOps - 1);
+        updateSyncBadge();
+      }
+    }
+
+    // ==================== KULLANICI SEÇİCİ (ABDULLAH / İDİL) ====================
+    function renderAuthorSwitcher() {
+      const isAbdullah = state.activeAuthor === "Abdullah";
+
+      dom.switchAbdullah.className = isAbdullah
+        ? "author-switch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white shadow-sm transition-all"
+        : "author-switch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-700/70 transition-all";
+
+      dom.switchIdil.className = !isAbdullah
+        ? "author-switch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600 text-white shadow-sm transition-all"
+        : "author-switch-btn inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-700/70 transition-all";
+
+      const style = AUTHOR_STYLES[state.activeAuthor] || AUTHOR_STYLES.Abdullah;
+      dom.quickCaptureAuthorPill.className = `inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium border ${style.badge}`;
+      dom.quickCaptureAuthorPill.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${style.dot}"></span><span>${escapeHtml(state.activeAuthor)} olarak</span>`;
+    }
+
+    async function setActiveAuthor(author) {
+      if (author !== "Abdullah" && author !== "İdil") return;
+      state.activeAuthor = author;
+      renderAuthorSwitcher();
+      // Yıldız butonlarının mevcut kullanıcıya göre görünümünü yenile
+      renderIdeas();
+
+      // Kullanıcı tercihini Firestore'daki kişisel profil belgesinde sakla (localStorage yerine)
+      if (isFirebaseReady && currentUser) {
+        try {
+          const prefRef = doc(db, "artifacts", appId, "users", currentUser.uid, "settings", "profile");
+          await setDoc(prefRef, { activeAuthor: author, updatedAt: Date.now() }, { merge: true });
+        } catch (err) {
+          console.error("Yazar tercihi kaydedilemedi:", err);
+        }
+      }
+    }
+
+    // ==================== FİRESTORE VERİ İŞLEMLERİ ====================
+
+    /** Koleksiyon ve belge referans yardımcıları (Kural 1 uyumlu katı yollar) */
+    function getIdeasCollectionRef() {
+      return collection(db, "artifacts", appId, "public", "data", "ideas");
+    }
+
+    function getIdeaDocRef(ideaId) {
+      return doc(db, "artifacts", appId, "public", "data", "ideas", ideaId);
+    }
+
+    function getScratchpadDocRef() {
+      return doc(db, "artifacts", appId, "public", "data", "scratchpad", "main");
+    }
+
+    function getBoardMetaDocRef() {
+      return doc(db, "artifacts", appId, "public", "data", "meta", "boardConfig");
+    }
+
+    /** Yeni fikir kartı ekler (Enter veya Ekle butonu -> Anında kayıt) */
+    async function createIdea(title, details, category) {
+      const cleanTitle = title.trim();
+      if (!cleanTitle) return;
+
+      const now = Date.now();
+      const newIdeaData = {
+        title: cleanTitle,
+        details: (details || "").trim(),
+        category: CATEGORIES.includes(category) ? category : "Genel",
+        author: state.activeAuthor,
+        status: "Yeni",
+        starredBy: [],
+        comments: [],
+        createdAt: now,
+        updatedAt: now
+      };
+
+      if (isFirebaseReady && currentUser) {
+        await runTrackedSave(async () => {
+          await addDoc(getIdeasCollectionRef(), newIdeaData);
+        });
+      } else {
+        // Çevrimdışı / yerel bellek yedeği
+        const localId = "local-" + now + "-" + Math.random().toString(36).slice(2, 7);
+        state.ideas.unshift({ id: localId, ...newIdeaData });
+        renderAllBoardUI();
+      }
+    }
+
+    /** Mevcut fikrin alanlarını günceller */
+    async function updateIdeaFields(ideaId, partialData) {
+      const payload = { ...partialData, updatedAt: Date.now() };
+
+      // Yerel durumu anında güncelle (gecikmesiz arayüz hissi)
+      const localIdea = state.ideas.find(item => item.id === ideaId);
+      if (localIdea) {
+        Object.assign(localIdea, payload);
+      }
+
+      if (isFirebaseReady && currentUser) {
+        await runTrackedSave(async () => {
+          await updateDoc(getIdeaDocRef(ideaId), payload);
+        });
+      } else {
+        renderAllBoardUI();
+      }
+    }
+
+    /** Debounce (500 ms) ve onBlur destekli otomatik kart kaydı */
+    function scheduleIdeaFieldSave(ideaId, field, value, immediate = false) {
+      const key = `${ideaId}:${field}`;
+      dirtyFields.add(key);
+
+      if (debounceTimers.has(key)) {
+        clearTimeout(debounceTimers.get(key));
+        debounceTimers.delete(key);
+      }
+
+      const executeSave = async () => {
+        debounceTimers.delete(key);
+        const cardEl = dom.ideasGrid.querySelector(`[data-idea-id="${ideaId}"]`);
+        const statusEl = cardEl?.querySelector(".card-autosave-indicator");
+
+        await updateIdeaFields(ideaId, { [field]: value });
+        dirtyFields.delete(key);
+
+        if (statusEl) {
+          statusEl.textContent = "Kaydedildi ✓";
+          statusEl.classList.remove("opacity-0");
+          setTimeout(() => {
+            if (statusEl) statusEl.classList.add("opacity-0");
+          }, 1500);
+        }
+      };
+
+      if (immediate) {
+        executeSave();
+      } else {
+        const timerId = setTimeout(executeSave, 500);
+        debounceTimers.set(key, timerId);
+        updateSyncBadge();
+      }
+    }
+
+    /** Fikri siler */
+    async function deleteIdea(ideaId) {
+      if (!ideaId) return;
+
+      // Varsa bekleyen debounce timer'larını temizle
+      for (const [key, timerId] of debounceTimers.entries()) {
+        if (key.startsWith(`${ideaId}:`)) {
+          clearTimeout(timerId);
+          debounceTimers.delete(key);
+          dirtyFields.delete(key);
+        }
+      }
+
+      if (isFirebaseReady && currentUser) {
+        await runTrackedSave(async () => {
+          await deleteDoc(getIdeaDocRef(ideaId));
+        });
+      } else {
+        state.ideas = state.ideas.filter(item => item.id !== ideaId);
+        renderAllBoardUI();
+      }
+      showToast("Fikir kartı silindi.", "info");
+    }
+
+    /** Yıldızlama / Öne Çıkarma (Abdullah ve İdil ayrı ayrı yıldızlayabilir) */
+    async function toggleIdeaStar(ideaId) {
+      const idea = state.ideas.find(i => i.id === ideaId);
+      if (!idea) return;
+
+      const currentStars = Array.isArray(idea.starredBy) ? [...idea.starredBy] : [];
+      const idx = currentStars.indexOf(state.activeAuthor);
+      if (idx >= 0) {
+        currentStars.splice(idx, 1);
+      } else {
+        currentStars.push(state.activeAuthor);
+      }
+
+      await updateIdeaFields(ideaId, { starredBy: currentStars });
+      renderAllBoardUI();
+    }
+
+    /** Fikre kısa yorum / geri bildirim ekler */
+    async function addIdeaComment(ideaId, text) {
+      const cleanText = text.trim();
+      if (!cleanText) return;
+
+      const idea = state.ideas.find(i => i.id === ideaId);
+      if (!idea) return;
+
+      const existingComments = Array.isArray(idea.comments) ? [...idea.comments] : [];
+      existingComments.push({
+        id: "c-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        author: state.activeAuthor,
+        text: cleanText,
+        createdAt: Date.now()
+      });
+
+      await updateIdeaFields(ideaId, { comments: existingComments });
+      renderAllBoardUI();
+    }
+
+    /** Fikirden yorum siler */
+    async function deleteIdeaComment(ideaId, commentId) {
+      const idea = state.ideas.find(i => i.id === ideaId);
+      if (!idea) return;
+
+      const updatedComments = (Array.isArray(idea.comments) ? idea.comments : []).filter(c => c.id !== commentId);
+      await updateIdeaFields(ideaId, { comments: updatedComments });
+      renderAllBoardUI();
+    }
+
+    /** Ortak Karalama Defteri otomatik kayıt (500 ms debounce + onBlur) */
+    function scheduleScratchpadSave(content, immediate = false) {
+      const key = "scratchpad";
+      dirtyFields.add(key);
+
+      state.scratchpad.content = content;
+      updateScratchpadStats(content);
+
+      if (debounceTimers.has(key)) {
+        clearTimeout(debounceTimers.get(key));
+        debounceTimers.delete(key);
+      }
+
+      const executeSave = async () => {
+        debounceTimers.delete(key);
+        const now = Date.now();
+        const payload = {
+          content,
+          updatedBy: state.activeAuthor,
+          updatedAt: now
+        };
+        state.scratchpad = payload;
+        renderScratchpadMeta();
+
+        if (isFirebaseReady && currentUser) {
+          await runTrackedSave(async () => {
+            await setDoc(getScratchpadDocRef(), payload, { merge: true });
+          });
+        }
+        dirtyFields.delete(key);
+
+        dom.scratchpadLocalStatus.classList.remove("hidden");
+        setTimeout(() => {
+          dom.scratchpadLocalStatus.classList.add("hidden");
+        }, 1600);
+      };
+
+      if (immediate) {
+        executeSave();
+      } else {
+        const timerId = setTimeout(executeSave, 500);
+        debounceTimers.set(key, timerId);
+        updateSyncBadge();
+      }
+    }
+
+    /** İlk açılışta veritabanı tamamen boşsa rehber niteliğinde 2 örnek fikir kartı ekler */
+    async function seedInitialSampleDataIfNeeded() {
+      if (!isFirebaseReady || !currentUser) return;
+      try {
+        const metaRef = getBoardMetaDocRef();
+        const metaSnap = await getDoc(metaRef);
+        if (metaSnap.exists() && metaSnap.data().initialized) {
+          return;
+        }
+
+        // Önce bayrağı işaretle (iki sekme aynı anda açılırsa mükerrer eklemeyi azaltmak için)
+        await setDoc(metaRef, { initialized: true, createdAt: Date.now() }, { merge: true });
+
+        const now = Date.now();
+        const sampleIdeas = [
+          {
+            title: "Niş bir problem seçip ilk 10 potansiyel müşteriyle görüşelim",
+            details: "Büyük bir ürün kodlamadan önce gerçek ihtiyacı doğrulamak için hedef kitlemizdeki 10 kişiyle 15 dakikalık kısa görüşmeler planlayabiliriz.",
+            category: "Hedef Kitle",
+            author: "Abdullah",
+            status: "Değerlendiriliyor",
+            starredBy: ["Abdullah", "İdil"],
+            comments: [
+              {
+                id: "sample-c1",
+                author: "İdil",
+                text: "Harika başlangıç! Soracağımız 5 temel soruyu Ortak Karalama Defteri'nde toplayalım.",
+                createdAt: now - 120000
+              }
+            ],
+            createdAt: now - 300000,
+            updatedAt: now - 120000
+          },
+          {
+            title: "Abonelik mi yoksa tek seferlik satış mı? Gelir modeli taslağı",
+            details: "Aylık düzenli gelir sağlayan abonelik modeli ile başlangıçta nakit akışı getirecek paket/danışmanlık modelini karşılaştıralım.",
+            category: "Gelir Modeli",
+            author: "İdil",
+            status: "Yeni",
+            starredBy: ["İdil"],
+            comments: [],
+            createdAt: now - 180000,
+            updatedAt: now - 180000
+          }
+        ];
+
+        for (const sample of sampleIdeas) {
+          await addDoc(getIdeasCollectionRef(), sample);
+        }
+
+        const scratchpadSnap = await getDoc(getScratchpadDocRef());
+        if (!scratchpadSnap.exists()) {
+          await setDoc(getScratchpadDocRef(), {
+            content: "Abdullah & İdil — İlk Beyin Fırtınası Notları\n\n• Güçlü yönlerimiz neler?\n• Hangi sektörde/problemden başlamak bizi daha çok heyecanlandırıyor?\n• İlk hafta tamamlanacak 3 somut adım:\n  1. \n  2. \n  3. ",
+            updatedBy: "İdil",
+            updatedAt: now
+          });
+        }
+      } catch (err) {
+        console.error("Örnek veriler eklenirken hata:", err);
+      }
+    }
+
+    // ==================== ARAYÜZ RENDER İŞLEMLERİ ====================
+
+    /** Filtrelenmiş ve sıralanmış fikirleri döndürür (Kural 2: JS belleğinde sıralama/filtreleme) */
+    function getFilteredIdeas() {
+      const q = state.filters.search.trim().toLowerCase();
+
+      return state.ideas
+        .filter(idea => {
+          if (state.filters.category !== "Tümü" && idea.category !== state.filters.category) {
+            return false;
+          }
+          if (state.filters.author !== "Tümü" && idea.author !== state.filters.author) {
+            return false;
+          }
+          if (state.filters.onlyStarred) {
+            const stars = Array.isArray(idea.starredBy) ? idea.starredBy : [];
+            if (stars.length === 0) return false;
+          }
+          if (state.filters.onlyApproved && idea.status !== "Onaylandı") {
+            return false;
+          }
+          if (q) {
+            const inTitle = (idea.title || "").toLowerCase().includes(q);
+            const inDetails = (idea.details || "").toLowerCase().includes(q);
+            const inCategory = (idea.category || "").toLowerCase().includes(q);
+            const inComments = (Array.isArray(idea.comments) ? idea.comments : []).some(c =>
+              (c.text || "").toLowerCase().includes(q)
+            );
+            if (!inTitle && !inDetails && !inCategory && !inComments) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+
+    /** Üst sayaçları günceller */
+    function renderCounters() {
+      const total = state.ideas.length;
+      const starred = state.ideas.filter(i => Array.isArray(i.starredBy) && i.starredBy.length > 0).length;
+      const approved = state.ideas.filter(i => i.status === "Onaylandı").length;
+
+      dom.totalIdeasCount.textContent = total;
+      dom.starredIdeasCount.textContent = starred;
+      dom.approvedIdeasCount.textContent = approved;
+    }
+
+    /** Kategori filtre çiplerini render eder */
+    function renderCategoryFilters() {
+      const counts = { "Tümü": state.ideas.length };
+      for (const cat of CATEGORIES) counts[cat] = 0;
+      for (const idea of state.ideas) {
+        if (counts[idea.category] !== undefined) counts[idea.category]++;
+      }
+
+      const allItems = ["Tümü", ...CATEGORIES];
+      dom.categoryFilterBar.innerHTML = allItems.map(cat => {
+        const active = state.filters.category === cat;
+        const btnClass = active
+          ? "bg-[#0f172a] text-white border-[#0f172a] shadow-sm"
+          : "bg-white text-slate-600 border-[#e2e8f0] hover:border-slate-300 hover:text-slate-900";
+        const badgeClass = active
+          ? "bg-slate-700 text-slate-200"
+          : "bg-slate-100 text-slate-500";
+
+        return `
+          <button
+            type="button"
+            data-filter-category="${escapeHtml(cat)}"
+            class="category-chip shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-medium transition-all ${btnClass}"
+          >
+            <span>${escapeHtml(cat)}</span>
+            <span class="px-1.5 py-0.2 rounded-md text-[10px] font-semibold ${badgeClass}">${counts[cat] || 0}</span>
+          </button>
+        `;
+      }).join("");
+    }
+
+    /** Tek bir fikir kartı DOM düğümü oluşturur */
+    function createIdeaCardElement(idea) {
+      const article = document.createElement("article");
+      article.dataset.ideaId = idea.id;
+      article.className = "bg-white rounded-2xl border border-[#e2e8f0] hover:border-slate-300 shadow-sm hover:shadow-md transition-all flex flex-col animate-card-in";
+
+      article.innerHTML = `
+        <div class="p-4 sm:p-5 flex-1 flex flex-col gap-3">
+          <!-- Kart Üst Satırı: Yazar, Kategori, Yıldız ve Sil -->
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 flex-wrap min-w-0">
+              <span class="card-author-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border"></span>
+              <select class="card-category-select px-2 py-1 rounded-lg text-[11px] font-medium border cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors" aria-label="Kategori değiştir">
+                ${CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("")}
+              </select>
+            </div>
+
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" class="card-star-btn inline-flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-semibold transition-all" title="Yıldızla / Öne Çıkar">
+                <svg class="w-4 h-4 star-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                </svg>
+                <span class="star-count"></span>
+              </button>
+              <button type="button" class="card-delete-btn p-1.5 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors" title="Fikri Sil" aria-label="Fikri sil">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- Kart İçi Doğrudan Düzenlenebilir Başlık ve Detay -->
+          <div class="space-y-1.5">
+            <textarea
+              rows="1"
+              class="card-title-input inline-edit-field w-full px-2 py-1 -mx-2 rounded-lg text-[15px] font-semibold text-[#0f172a] leading-snug resize-none overflow-hidden bg-transparent"
+              placeholder="Fikir başlığı..."
+              aria-label="Fikir başlığı"
+            ></textarea>
+            <textarea
+              rows="2"
+              class="card-details-input inline-edit-field w-full px-2 py-1.5 -mx-2 rounded-lg text-xs sm:text-[13px] text-slate-600 leading-relaxed resize-none overflow-hidden bg-transparent placeholder-slate-400"
+              placeholder="Detay eklemek için tıkla... (otomatik kaydedilir)"
+              aria-label="Fikir detayları"
+            ></textarea>
+          </div>
+
+          <!-- Alt Meta Satırı: Durum Seçici, Tarih ve Otomatik Kayıt Göstergesi -->
+          <div class="mt-auto pt-2 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100">
+            <select class="card-status-select px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors" aria-label="Fikir durumu">
+              ${STATUSES.map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}
+            </select>
+
+            <div class="flex items-center gap-2 text-[11px] text-slate-400">
+              <span class="card-autosave-indicator text-emerald-600 font-medium opacity-0 transition-opacity duration-300"></span>
+              <span class="card-timestamp"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Yorumlar / Ortak Geri Bildirim Alanı -->
+        <div class="bg-[#f8fafc] border-t border-slate-100 rounded-b-2xl px-4 py-3 space-y-2.5">
+          <div class="card-comments-list space-y-2"></div>
+          <form class="card-comment-form flex items-center gap-1.5" autocomplete="off">
+            <input
+              type="text"
+              class="card-comment-input flex-1 min-w-0 px-3 py-1.5 rounded-xl bg-white border border-slate-200/90 text-xs text-slate-700 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-[#3b82f6]/25 focus:border-[#3b82f6]"
+              placeholder="Kısa yorum veya not yaz..."
+            />
+            <button
+              type="submit"
+              class="p-1.5 rounded-xl bg-white hover:bg-blue-50 text-slate-400 hover:text-[#3b82f6] border border-slate-200/90 transition-colors shrink-0"
+              title="Yorum ekle"
+              aria-label="Yorum ekle"
+            >
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      `;
+
+      // Kart içi olay dinleyicilerini bağla (bir kez)
+      const titleInput = article.querySelector(".card-title-input");
+      const detailsInput = article.querySelector(".card-details-input");
+      const catSelect = article.querySelector(".card-category-select");
+      const statusSelect = article.querySelector(".card-status-select");
+      const starBtn = article.querySelector(".card-star-btn");
+      const deleteBtn = article.querySelector(".card-delete-btn");
+      const commentForm = article.querySelector(".card-comment-form");
+      const commentInput = article.querySelector(".card-comment-input");
+      const commentsList = article.querySelector(".card-comments-list");
+
+      // Başlık düzenleme: 500 ms debounce + onBlur + Enter ile kaydet
+      titleInput.addEventListener("input", () => {
+        autoResizeTextarea(titleInput);
+        scheduleIdeaFieldSave(idea.id, "title", titleInput.value, false);
+      });
+      titleInput.addEventListener("keydown", e => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          titleInput.blur();
+        }
+      });
+      titleInput.addEventListener("blur", () => {
+        if (dirtyFields.has(`${idea.id}:title`)) {
+          const val = titleInput.value.trim() || "Başlıksız Fikir";
+          titleInput.value = val;
+          autoResizeTextarea(titleInput);
+          scheduleIdeaFieldSave(idea.id, "title", val, true);
+        }
+      });
+
+      // Detay düzenleme: 500 ms debounce + onBlur
+      detailsInput.addEventListener("input", () => {
+        autoResizeTextarea(detailsInput);
+        scheduleIdeaFieldSave(idea.id, "details", detailsInput.value, false);
+      });
+      detailsInput.addEventListener("blur", () => {
+        if (dirtyFields.has(`${idea.id}:details`)) {
+          scheduleIdeaFieldSave(idea.id, "details", detailsInput.value, true);
+        }
+      });
+
+      // Kategori anında kayıt
+      catSelect.addEventListener("change", () => {
+        updateIdeaFields(idea.id, { category: catSelect.value });
+        renderAllBoardUI();
+      });
+
+      // Durum anında kayıt
+      statusSelect.addEventListener("change", () => {
+        updateIdeaFields(idea.id, { status: statusSelect.value });
+        renderAllBoardUI();
+      });
+
+      // Yıldızlama
+      starBtn.addEventListener("click", () => toggleIdeaStar(idea.id));
+
+      // Silme modalını aç
+      deleteBtn.addEventListener("click", () => openDeleteModal(idea.id));
+
+      // Yorum ekleme (Enter veya buton -> Anında kayıt)
+      commentForm.addEventListener("submit", e => {
+        e.preventDefault();
+        const text = commentInput.value.trim();
+        if (!text) return;
+        commentInput.value = "";
+        addIdeaComment(idea.id, text);
+      });
+
+      // Yorum silme (delegation)
+      commentsList.addEventListener("click", e => {
+        const btn = e.target.closest(".delete-comment-btn");
+        if (!btn) return;
+        const commentId = btn.dataset.commentId;
+        if (commentId) deleteIdeaComment(idea.id, commentId);
+      });
+
+      return article;
+    }
+
+    /** Var olan bir fikir kartının alanlarını odak kaybı yaşatmadan günceller */
+    function updateIdeaCardElement(article, idea) {
+      const authorStyle = AUTHOR_STYLES[idea.author] || AUTHOR_STYLES.Abdullah;
+      const authorBadge = article.querySelector(".card-author-badge");
+      authorBadge.className = `card-author-badge inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold border ${authorStyle.badge}`;
+      authorBadge.innerHTML = `<span class="w-1.5 h-1.5 rounded-full ${authorStyle.dot}"></span><span>${escapeHtml(idea.author || "Abdullah")}</span>`;
+
+      const catSelect = article.querySelector(".card-category-select");
+      const catStyle = CATEGORY_STYLES[idea.category] || CATEGORY_STYLES["Genel"];
+      catSelect.className = `card-category-select px-2 py-1 rounded-lg text-[11px] font-medium border cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${catStyle}`;
+      if (document.activeElement !== catSelect) {
+        catSelect.value = idea.category || "Genel";
+      }
+
+      const statusSelect = article.querySelector(".card-status-select");
+      const statusStyle = STATUS_STYLES[idea.status] || STATUS_STYLES["Yeni"];
+      statusSelect.className = `card-status-select px-2.5 py-1 rounded-lg text-xs font-semibold border cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500/30 transition-colors ${statusStyle}`;
+      if (document.activeElement !== statusSelect) {
+        statusSelect.value = idea.status || "Yeni";
+      }
+
+      // Yıldız durumu
+      const stars = Array.isArray(idea.starredBy) ? idea.starredBy : [];
+      const starredByMe = stars.includes(state.activeAuthor);
+      const starBtn = article.querySelector(".card-star-btn");
+      const starIcon = article.querySelector(".star-icon");
+      const starCount = article.querySelector(".star-count");
+
+      if (stars.length > 0) {
+        starBtn.className = starredByMe
+          ? "card-star-btn inline-flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-600 border border-amber-200/80 transition-all"
+          : "card-star-btn inline-flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-semibold bg-amber-50/50 text-amber-500 hover:bg-amber-50 border border-amber-200/50 transition-all";
+        starIcon.setAttribute("fill", starredByMe ? "currentColor" : "none");
+        starCount.textContent = stars.length;
+        starBtn.title = stars.length === 2
+          ? "Abdullah ve İdil yıldızladı"
+          : `${stars.join(", ")} yıldızladı`;
+      } else {
+        starBtn.className = "card-star-btn inline-flex items-center gap-1 px-2 py-1.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-amber-500 hover:bg-amber-50 transition-all";
+        starIcon.setAttribute("fill", "none");
+        starCount.textContent = "";
+        starBtn.title = "Yıldızla / Öne Çıkar";
+      }
+
+      // Onaylandı kartlarında ince sol/üst vurgu
+      if (idea.status === "Onaylandı") {
+        article.classList.add("ring-1", "ring-emerald-200/80");
+      } else {
+        article.classList.remove("ring-1", "ring-emerald-200/80");
+      }
+
+      // Başlık ve Detay (Odaklanılmış veya yerel bekleyen değişiklik varsa üzerine yazma!)
+      const titleInput = article.querySelector(".card-title-input");
+      if (document.activeElement !== titleInput && !dirtyFields.has(`${idea.id}:title`)) {
+        if (titleInput.value !== (idea.title || "")) {
+          titleInput.value = idea.title || "";
+        }
+        autoResizeTextarea(titleInput);
+      }
+
+      const detailsInput = article.querySelector(".card-details-input");
+      if (document.activeElement !== detailsInput && !dirtyFields.has(`${idea.id}:details`)) {
+        if (detailsInput.value !== (idea.details || "")) {
+          detailsInput.value = idea.details || "";
+        }
+        autoResizeTextarea(detailsInput);
+      }
+
+      // Tarih
+      const timeEl = article.querySelector(".card-timestamp");
+      timeEl.textContent = formatDateTime(idea.createdAt);
+
+      // Yorumlar listesi
+      const comments = Array.isArray(idea.comments) ? idea.comments : [];
+      const commentsList = article.querySelector(".card-comments-list");
+      const commentsSignature = JSON.stringify(comments);
+      if (commentsList.dataset.signature !== commentsSignature) {
+        commentsList.dataset.signature = commentsSignature;
+        if (comments.length === 0) {
+          commentsList.innerHTML = "";
+          commentsList.classList.add("hidden");
+        } else {
+          commentsList.classList.remove("hidden");
+          commentsList.innerHTML = comments.map(c => {
+            const cStyle = AUTHOR_STYLES[c.author] || AUTHOR_STYLES.Abdullah;
+            return `
+              <div class="group flex items-start justify-between gap-2 bg-white px-2.5 py-2 rounded-xl border border-slate-200/70 text-xs">
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 mb-0.5">
+                    <span class="font-semibold ${c.author === "İdil" ? "text-rose-600" : "text-blue-600"}">${escapeHtml(c.author || "Ortak")}</span>
+                    <span class="text-[10px] text-slate-400">${formatDateTime(c.createdAt)}</span>
+                  </div>
+                  <p class="text-slate-700 break-words leading-snug">${escapeHtml(c.text)}</p>
+                </div>
+                <button
+                  type="button"
+                  data-comment-id="${escapeHtml(c.id)}"
+                  class="delete-comment-btn opacity-70 sm:opacity-0 sm:group-hover:opacity-100 p-1 rounded-md text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-all shrink-0"
+                  title="Yorumu sil"
+                >
+                  <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+                  </svg>
+                </button>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+    }
+
+    /** Fikir kartlarını akıllı DOM uzlaştırmasıyla (focus korumalı) render eder */
+    function renderIdeas() {
+      if (!state.hasLoadedInitialData) {
+        dom.loadingState.classList.remove("hidden");
+        dom.emptyState.classList.add("hidden");
+        dom.ideasGrid.classList.add("hidden");
+        return;
+      }
+
+      dom.loadingState.classList.add("hidden");
+      const filtered = getFilteredIdeas();
+      const hasActiveFilters = Boolean(
+        state.filters.search.trim() ||
+        state.filters.category !== "Tümü" ||
+        state.filters.author !== "Tümü" ||
+        state.filters.onlyStarred ||
+        state.filters.onlyApproved
+      );
+
+      dom.visibleCountLabel.textContent = `${filtered.length} fikir gösteriliyor`;
+
+      if (filtered.length === 0) {
+        dom.ideasGrid.classList.add("hidden");
+        dom.emptyState.classList.remove("hidden");
+        if (hasActiveFilters) {
+          dom.emptyStateTitle.textContent = "Filtreye uyan fikir bulunamadı";
+          dom.emptyStateDesc.textContent = "Arama kelimesini veya seçili kategori/durum filtrelerini değiştirerek tekrar deneyebilirsin.";
+          dom.resetFiltersBtn.classList.remove("hidden");
+        } else {
+          dom.emptyStateTitle.textContent = "Pano şu an tertemiz";
+          dom.emptyStateDesc.textContent = "Yukarıdaki hızlı ekleme kutusuna ilk fikrini yazıp Enter'a basarak ortak çalışmaya hemen başla.";
+          dom.resetFiltersBtn.classList.add("hidden");
+        }
+        return;
+      }
+
+      dom.emptyState.classList.add("hidden");
+      dom.ideasGrid.classList.remove("hidden");
+
+      const visibleIds = new Set(filtered.map(i => i.id));
+      const existingNodes = new Map();
+
+      // Artık görünmeyen kartları kaldır
+      Array.from(dom.ideasGrid.children).forEach(child => {
+        const id = child.dataset.ideaId;
+        if (!visibleIds.has(id)) {
+          child.remove();
+        } else {
+          existingNodes.set(id, child);
+        }
+      });
+
+      // Görünür kartları sırayla güncelle veya oluştur
+      filtered.forEach((idea, index) => {
+        let cardEl = existingNodes.get(idea.id);
+        if (!cardEl) {
+          cardEl = createIdeaCardElement(idea);
+        }
+        updateIdeaCardElement(cardEl, idea);
+
+        // DOM sırası farklıysa yalnızca gerektiğinde taşı (odak kaybını önlemek için)
+        const currentAtIdx = dom.ideasGrid.children[index];
+        if (currentAtIdx !== cardEl) {
+          dom.ideasGrid.insertBefore(cardEl, currentAtIdx || null);
+        }
+      });
+    }
+
+    function renderAllBoardUI() {
+      renderCounters();
+      renderCategoryFilters();
+      renderIdeas();
+    }
+
+    // ==================== ORTAK KARALAMA DEFTERİ RENDER ====================
+    function updateScratchpadStats(text) {
+      const chars = text.length;
+      const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+      dom.scratchpadStats.textContent = `${words} kelime • ${chars} karakter`;
+    }
+
+    function renderScratchpadMeta() {
+      if (state.scratchpad.updatedAt && state.scratchpad.updatedBy) {
+        const style = AUTHOR_STYLES[state.scratchpad.updatedBy] || AUTHOR_STYLES.Abdullah;
+        dom.scratchpadMeta.innerHTML = `
+          <span>Son güncelleme:</span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold border ${style.badge}">
+            <span class="w-1.5 h-1.5 rounded-full ${style.dot}"></span>
+            ${escapeHtml(state.scratchpad.updatedBy)}
+          </span>
+          <span class="text-slate-400">• ${formatDateTime(state.scratchpad.updatedAt)}</span>
+        `;
+      } else {
+        dom.scratchpadMeta.textContent = "Henüz düzenleme yapılmadı";
+      }
+    }
+
+    function syncScratchpadFromRemote(data) {
+      state.scratchpad = {
+        content: data?.content || "",
+        updatedBy: data?.updatedBy || "",
+        updatedAt: data?.updatedAt || 0
+      };
+
+      // Kullanıcı şu an karalama defterinde yazmıyorsa içeriği güncelle
+      if (document.activeElement !== dom.scratchpadTextarea && !dirtyFields.has("scratchpad")) {
+        dom.scratchpadTextarea.value = state.scratchpad.content;
+        updateScratchpadStats(state.scratchpad.content);
+      }
+      renderScratchpadMeta();
+    }
+
+    // ==================== DIŞA AKTARMA (YEDEKLEME) ====================
+    function buildExportContent(format = "md") {
+      const nowStr = formatDateTime(Date.now());
+      const sortedIdeas = [...state.ideas].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      const lines = [];
+
+      if (format === "md") {
+        lines.push("# Abdullah & İdil — Yeni Girişim Fikir Panosu");
+        lines.push(`> Dışa aktarma tarihi: ${nowStr}`);
+        lines.push(`> Toplam Fikir: ${sortedIdeas.length}`);
+        lines.push("");
+        lines.push("## Fikir Kartları");
+        lines.push("");
+
+        if (sortedIdeas.length === 0) {
+          lines.push("_Henüz kayıtlı fikir bulunmuyor._");
+          lines.push("");
+        } else {
+          sortedIdeas.forEach((idea, idx) => {
+            const stars = Array.isArray(idea.starredBy) ? idea.starredBy : [];
+            const starLabel = stars.length > 0 ? ` ★ (${stars.join(", ")})` : "";
+            lines.push(`### ${idx + 1}. ${idea.title || "Başlıksız Fikir"}${starLabel}`);
+            lines.push(`- **Yazar:** ${idea.author || "-"} | **Kategori:** ${idea.category || "Genel"} | **Durum:** ${idea.status || "Yeni"} | **Tarih:** ${formatDateTime(idea.createdAt)}`);
+            if (idea.details && idea.details.trim()) {
+              lines.push("");
+              lines.push(idea.details.trim());
+            }
+            const comments = Array.isArray(idea.comments) ? idea.comments : [];
+            if (comments.length > 0) {
+              lines.push("");
+              lines.push("**Yorumlar:**");
+              comments.forEach(c => {
+                lines.push(`- **${c.author}** (${formatDateTime(c.createdAt)}): ${c.text}`);
+              });
+            }
+            lines.push("");
+            lines.push("---");
+            lines.push("");
+          });
+        }
+
+        lines.push("## Ortak Karalama Defteri");
+        if (state.scratchpad.updatedBy) {
+          lines.push(`_Son güncelleme: ${state.scratchpad.updatedBy} (${formatDateTime(state.scratchpad.updatedAt)})_`);
+        }
+        lines.push("");
+        lines.push(state.scratchpad.content?.trim() ? state.scratchpad.content : "_Karalama defteri boş._");
+      } else {
+        // Düz metin (.txt)
+        lines.push("====================================================");
+        lines.push("ABDULLAH & İDİL — YENİ GİRİŞİM FİKİR PANOSU");
+        lines.push(`Dışa Aktarma Tarihi: ${nowStr} | Toplam Fikir: ${sortedIdeas.length}`);
+        lines.push("====================================================");
+        lines.push("");
+
+        if (sortedIdeas.length === 0) {
+          lines.push("Henüz kayıtlı fikir bulunmuyor.");
+          lines.push("");
+        } else {
+          sortedIdeas.forEach((idea, idx) => {
+            const stars = Array.isArray(idea.starredBy) ? idea.starredBy : [];
+            const starLabel = stars.length > 0 ? ` [YILDIZLI: ${stars.join(", ")}]` : "";
+            lines.push(`${idx + 1}. ${idea.title || "Başlıksız Fikir"}${starLabel}`);
+            lines.push(`   Yazar: ${idea.author || "-"} | Kategori: ${idea.category || "Genel"} | Durum: ${idea.status || "Yeni"} | Tarih: ${formatDateTime(idea.createdAt)}`);
+            if (idea.details && idea.details.trim()) {
+              lines.push(`   Detay: ${idea.details.trim()}`);
+            }
+            const comments = Array.isArray(idea.comments) ? idea.comments : [];
+            if (comments.length > 0) {
+              lines.push("   Yorumlar:");
+              comments.forEach(c => {
+                lines.push(`     - ${c.author} (${formatDateTime(c.createdAt)}): ${c.text}`);
+              });
+            }
+            lines.push("----------------------------------------------------");
+          });
+        }
+
+        lines.push("");
+        lines.push("================ ORTAK KARALAMA DEFTERİ ================");
+        if (state.scratchpad.updatedBy) {
+          lines.push(`Son güncelleme: ${state.scratchpad.updatedBy} (${formatDateTime(state.scratchpad.updatedAt)})`);
+        }
+        lines.push("");
+        lines.push(state.scratchpad.content?.trim() ? state.scratchpad.content : "(Karalama defteri boş)");
+      }
+
+      return lines.join("\n");
+    }
+
+    function downloadTextFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: `${mimeType};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    /** iframe uyumlu güvenli pano kopyalama */
+    function copyTextToClipboard(text) {
+      const tempArea = document.createElement("textarea");
+      tempArea.value = text;
+      tempArea.setAttribute("readonly", "");
+      tempArea.style.position = "fixed";
+      tempArea.style.opacity = "0";
+      document.body.appendChild(tempArea);
+      tempArea.select();
+      let success = false;
+      try {
+        success = document.execCommand("copy");
+      } catch (err) {
+        console.error("Kopyalama hatası:", err);
+      }
+      tempArea.remove();
+      return success;
+    }
+
+    // ==================== MODALLAR VE SEKMELER ====================
+    function openDeleteModal(ideaId) {
+      state.pendingDeleteId = ideaId;
+      const idea = state.ideas.find(i => i.id === ideaId);
+      if (idea) {
+        dom.deleteModalDesc.textContent = `"${idea.title}" başlıklı fikir kartı ve yorumları her iki ortağın ekranından kalıcı olarak silinecek.`;
+      }
+      dom.deleteModal.classList.remove("hidden");
+    }
+
+    function closeDeleteModal() {
+      state.pendingDeleteId = null;
+      dom.deleteModal.classList.add("hidden");
+    }
+
+    function openExportModal() {
+      const commentTotal = state.ideas.reduce((acc, i) => acc + (Array.isArray(i.comments) ? i.comments.length : 0), 0);
+      dom.exportSummaryText.textContent = `Şu anda ${state.ideas.length} fikir kartı, ${commentTotal} yorum ve ortak karalama defteri dışa aktarmaya hazır.`;
+      dom.exportModal.classList.remove("hidden");
+    }
+
+    function closeExportModal() {
+      dom.exportModal.classList.add("hidden");
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      const isBoard = tabName === "board";
+
+      dom.boardView.classList.toggle("hidden", !isBoard);
+      dom.scratchpadView.classList.toggle("hidden", isBoard);
+
+      dom.tabBoard.className = isBoard
+        ? "tab-btn relative py-3.5 px-3 sm:px-4 text-sm font-semibold text-[#3b82f6] border-b-2 border-[#3b82f6] transition-colors flex items-center gap-2"
+        : "tab-btn relative py-3.5 px-3 sm:px-4 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition-colors flex items-center gap-2";
+
+      dom.tabScratchpad.className = !isBoard
+        ? "tab-btn relative py-3.5 px-3 sm:px-4 text-sm font-semibold text-[#3b82f6] border-b-2 border-[#3b82f6] transition-colors flex items-center gap-2"
+        : "tab-btn relative py-3.5 px-3 sm:px-4 text-sm font-medium text-slate-500 hover:text-slate-800 border-b-2 border-transparent transition-colors flex items-center gap-2";
+    }
+
+    // ==================== OLAY DİNLEYİCİLERİ ====================
+    function setupEventListeners() {
+      // Kullanıcı seçici
+      dom.switchAbdullah.addEventListener("click", () => setActiveAuthor("Abdullah"));
+      dom.switchIdil.addEventListener("click", () => setActiveAuthor("İdil"));
+
+      // Sekmeler
+      dom.tabBoard.addEventListener("click", () => switchTab("board"));
+      dom.tabScratchpad.addEventListener("click", () => switchTab("scratchpad"));
+
+      // Hızlı fikir ekleme formu (Enter ile anında kayıt)
+      dom.quickIdeaForm.addEventListener("submit", async e => {
+        e.preventDefault();
+        const title = dom.quickTitleInput.value.trim();
+        if (!title) {
+          dom.quickTitleInput.focus();
+          return;
+        }
+        const details = dom.quickDetailsInput.value.trim();
+        const category = dom.quickCategorySelect.value;
+
+        dom.quickTitleInput.value = "";
+        dom.quickDetailsInput.value = "";
+        dom.quickDetailsInput.style.height = "auto";
+        dom.quickTitleInput.focus();
+
+        await createIdea(title, details, category);
+      });
+
+      dom.quickDetailsInput.addEventListener("input", () => autoResizeTextarea(dom.quickDetailsInput));
+      dom.quickDetailsInput.addEventListener("keydown", e => {
+        if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+          e.preventDefault();
+          dom.quickIdeaForm.requestSubmit();
+        }
+      });
+
+      // Arama
+      dom.searchInput.addEventListener("input", () => {
+        state.filters.search = dom.searchInput.value;
+        dom.clearSearchBtn.classList.toggle("hidden", !state.filters.search);
+        renderIdeas();
+      });
+
+      dom.clearSearchBtn.addEventListener("click", () => {
+        dom.searchInput.value = "";
+        state.filters.search = "";
+        dom.clearSearchBtn.classList.add("hidden");
+        renderIdeas();
+        dom.searchInput.focus();
+      });
+
+      // Yazar filtresi
+      document.querySelectorAll(".author-filter-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          state.filters.author = btn.dataset.filterAuthor;
+          document.querySelectorAll(".author-filter-btn").forEach(b => {
+            const active = b.dataset.filterAuthor === state.filters.author;
+            b.className = active
+              ? "author-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f172a] text-white transition-all"
+              : "author-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all";
+          });
+          renderIdeas();
+        });
+      });
+
+      // Yıldızlılar filtresi
+      dom.filterStarredBtn.addEventListener("click", () => {
+        state.filters.onlyStarred = !state.filters.onlyStarred;
+        dom.filterStarredBtn.className = state.filters.onlyStarred
+          ? "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-50 border border-amber-300 text-xs font-semibold text-amber-700 transition-all"
+          : "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#e2e8f0] text-xs font-medium text-slate-600 hover:border-amber-300 hover:text-amber-700 transition-all";
+        renderIdeas();
+      });
+
+      // Onaylananlar filtresi
+      dom.filterApprovedBtn.addEventListener("click", () => {
+        state.filters.onlyApproved = !state.filters.onlyApproved;
+        dom.filterApprovedBtn.className = state.filters.onlyApproved
+          ? "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-xs font-semibold text-emerald-700 transition-all"
+          : "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#e2e8f0] text-xs font-medium text-slate-600 hover:border-emerald-300 hover:text-emerald-700 transition-all";
+        renderIdeas();
+      });
+
+      // Kategori çipleri (event delegation)
+      dom.categoryFilterBar.addEventListener("click", e => {
+        const chip = e.target.closest(".category-chip");
+        if (!chip) return;
+        state.filters.category = chip.dataset.filterCategory;
+        renderCategoryFilters();
+        renderIdeas();
+      });
+
+      // Filtreleri temizle
+      dom.resetFiltersBtn.addEventListener("click", () => {
+        state.filters = {
+          search: "",
+          category: "Tümü",
+          author: "Tümü",
+          onlyStarred: false,
+          onlyApproved: false
+        };
+        dom.searchInput.value = "";
+        dom.clearSearchBtn.classList.add("hidden");
+        document.querySelectorAll(".author-filter-btn").forEach(b => {
+          const active = b.dataset.filterAuthor === "Tümü";
+          b.className = active
+            ? "author-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-[#0f172a] text-white transition-all"
+            : "author-filter-btn px-3 py-1.5 rounded-lg text-xs font-medium text-slate-600 hover:text-slate-900 transition-all";
+        });
+        dom.filterStarredBtn.className = "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#e2e8f0] text-xs font-medium text-slate-600 hover:border-amber-300 hover:text-amber-700 transition-all";
+        dom.filterApprovedBtn.className = "inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white border border-[#e2e8f0] text-xs font-medium text-slate-600 hover:border-emerald-300 hover:text-emerald-700 transition-all";
+        renderAllBoardUI();
+      });
+
+      // Ortak Karalama Defteri (500 ms debounce + onBlur otomatik kayıt)
+      dom.scratchpadTextarea.addEventListener("input", () => {
+        scheduleScratchpadSave(dom.scratchpadTextarea.value, false);
+      });
+      dom.scratchpadTextarea.addEventListener("blur", () => {
+        if (dirtyFields.has("scratchpad")) {
+          scheduleScratchpadSave(dom.scratchpadTextarea.value, true);
+        }
+      });
+      dom.insertTimestampBtn.addEventListener("click", () => {
+        const stamp = `\n— ${state.activeAuthor} (${formatDateTime(Date.now())}) —\n`;
+        const el = dom.scratchpadTextarea;
+        const start = el.selectionStart ?? el.value.length;
+        const end = el.selectionEnd ?? el.value.length;
+        el.value = el.value.slice(0, start) + stamp + el.value.slice(end);
+        el.focus();
+        el.selectionStart = el.selectionEnd = start + stamp.length;
+        scheduleScratchpadSave(el.value, false);
+      });
+
+      // Silme modalı butonları
+      dom.cancelDeleteBtn.addEventListener("click", closeDeleteModal);
+      dom.deleteModal.addEventListener("click", e => {
+        if (e.target === dom.deleteModal) closeDeleteModal();
+      });
+      dom.confirmDeleteBtn.addEventListener("click", async () => {
+        const id = state.pendingDeleteId;
+        closeDeleteModal();
+        if (id) await deleteIdea(id);
+      });
+
+      // Dışa aktarma modalı
+      dom.exportBtnMobile.addEventListener("click", openExportModal);
+      dom.exportBtnDesktop.addEventListener("click", openExportModal);
+      dom.closeExportModalBtn.addEventListener("click", closeExportModal);
+      dom.exportModal.addEventListener("click", e => {
+        if (e.target === dom.exportModal) closeExportModal();
+      });
+
+      const dateSlug = new Date().toISOString().slice(0, 10);
+      dom.downloadMdBtn.addEventListener("click", () => {
+        const content = buildExportContent("md");
+        downloadTextFile(`abdullah-idil-fikirler-${dateSlug}.md`, content, "text/markdown");
+        closeExportModal();
+        showToast("Markdown (.md) yedeği indirildi.", "success");
+      });
+
+      dom.downloadTxtBtn.addEventListener("click", () => {
+        const content = buildExportContent("txt");
+        downloadTextFile(`abdullah-idil-fikirler-${dateSlug}.txt`, content, "text/plain");
+        closeExportModal();
+        showToast("Metin (.txt) yedeği indirildi.", "success");
+      });
+
+      dom.copyExportBtn.addEventListener("click", () => {
+        const content = buildExportContent("md");
+        const copied = copyTextToClipboard(content);
+        closeExportModal();
+        if (copied) {
+          showToast("Tüm fikirler ve notlar panoya kopyalandı.", "success");
+        } else {
+          showToast("Panoya kopyalanamadı, dosya indirmeyi deneyin.", "error");
+        }
+      });
+
+      // Ağ bağlantı durumu dinleyicileri
+      window.addEventListener("online", () => {
+        state.isOnline = true;
+        state.syncError = false;
+        updateSyncBadge();
+        showToast("Bağlantı yeniden kuruldu.", "success");
+      });
+      window.addEventListener("offline", () => {
+        state.isOnline = false;
+        updateSyncBadge();
+      });
+
+      // Escape ile açık modalları kapat
+      document.addEventListener("keydown", e => {
+        if (e.key === "Escape") {
+          if (!dom.deleteModal.classList.contains("hidden")) closeDeleteModal();
+          if (!dom.exportModal.classList.contains("hidden")) closeExportModal();
+        }
+      });
+    }
+
+    // ==================== FIREBASE BAŞLATMA VE GERÇEK ZAMANLI DİNLEYİCİLER ====================
+    async function initApplication() {
+      setupEventListeners();
+      renderAuthorSwitcher();
+      updateSyncBadge();
+
+      try {
+        const rawConfig = typeof __firebase_config !== "undefined" ? __firebase_config : null;
+        if (!rawConfig) {
+          throw new Error("Firebase yapılandırması bulunamadı, geçici yerel oturum başlatılıyor.");
+        }
+
+        const firebaseConfig = typeof rawConfig === "string" ? JSON.parse(rawConfig) : rawConfig;
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        // KURAL 3: Önce kimlik doğrulaması tamamlanır, sonra Firestore sorguları çalışır
+        if (typeof __initial_auth_token !== "undefined" && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          throw new Error("Kimlik doğrulama tamamlanamadı.");
+        }
+
+        isFirebaseReady = true;
+        dom.sessionUserIdDisplay.textContent = currentUser.uid;
+
+        // Kullanıcının son seçtiği yazar tercihini Firestore'dan oku
+        try {
+          const prefRef = doc(db, "artifacts", appId, "users", currentUser.uid, "settings", "profile");
+          const prefSnap = await getDoc(prefRef);
+          if (prefSnap.exists()) {
+            const savedAuthor = prefSnap.data().activeAuthor;
+            if (savedAuthor === "Abdullah" || savedAuthor === "İdil") {
+              state.activeAuthor = savedAuthor;
+              renderAuthorSwitcher();
+            }
+          }
+        } catch (prefErr) {
+          console.warn("Yazar tercihi okunamadı:", prefErr);
+        }
+
+        // İlk açılışta veritabanı boşsa 2 örnek fikir kartı ekle
+        await seedInitialSampleDataIfNeeded();
+
+        // Gerçek zamanlı Fikirler dinleyicisi (Kural 2: yalın collection sorgusu, Kural 4: hata callback'i)
+        onSnapshot(
+          getIdeasCollectionRef(),
+          snapshot => {
+            const items = [];
+            snapshot.forEach(docSnap => {
+              items.push({ id: docSnap.id, ...docSnap.data() });
+            });
+            state.ideas = items;
+            state.hasLoadedInitialData = true;
+            state.syncError = false;
+            renderAllBoardUI();
+            updateSyncBadge();
+          },
+          error => {
+            console.error("Fikirler dinlenirken hata:", error);
+            state.syncError = true;
+            state.hasLoadedInitialData = true;
+            renderAllBoardUI();
+            updateSyncBadge();
+          }
+        );
+
+        // Gerçek zamanlı Ortak Karalama Defteri dinleyicisi
+        onSnapshot(
+          getScratchpadDocRef(),
+          docSnap => {
+            if (docSnap.exists()) {
+              syncScratchpadFromRemote(docSnap.data());
+            }
+            state.syncError = false;
+            updateSyncBadge();
+          },
+          error => {
+            console.error("Karalama defteri dinlenirken hata:", error);
+            state.syncError = true;
+            updateSyncBadge();
+          }
+        );
+      } catch (err) {
+        console.warn("Yerel bellek moduna geçildi:", err);
+        isFirebaseReady = false;
+        dom.sessionUserIdDisplay.textContent = "yerel-oturum";
+        state.hasLoadedInitialData = true;
+        state.syncError = true;
+        renderAllBoardUI();
+        updateSyncBadge();
+      }
+    }
+
+    initApplication();
+  </script>
+</body>
+</html>
